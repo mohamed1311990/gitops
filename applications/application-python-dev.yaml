@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dev-python-app
+  namespace: argocd
+spec:
+  project: project-dev   #  IMPORTANT (must match AppProject name)
+
+  source:
+    repoURL: https://gitlab.com/salem-group/python_app.git #repo
+    targetRevision: main  # branch
+    path: infrastructure  #kubernetes manifests
+    helm:
+      releaseName: python-dev
+      valueFiles:
+        - values.yaml
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: dev-app
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
